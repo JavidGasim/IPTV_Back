@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="IPTV_API/IPTV_API.csproj" />
+  <Project Path="IPTV_Business/IPTV_Business.csproj" />
+  <Project Path="IPTV_Core/IPTV_Core.csproj" />
+  <Project Path="IPTV_DataAccess/IPTV_DataAccess.csproj" />
+  <Project Path="IPTV_Entities/IPTV_Entities.csproj" />
+</Solution>
