@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace IPTV_Entities.Entities
@@ -28,8 +30,24 @@ namespace IPTV_Entities.Entities
         [JsonPropertyName("lang")]
         public string Lang { get; set; } = string.Empty;
 
+        [JsonIgnore]
+        [Column(TypeName = "nvarchar(max)")]
+        public string SourcesJson { get; set; } = "[]";
+
+        [NotMapped]
         [JsonPropertyName("sources")]
-        public List<GuideSource> Sources { get; set; } = new();
+        public List<GuideSource> Sources
+        {
+            get
+            {
+                return JsonSerializer.Deserialize<List<GuideSource>>(SourcesJson)
+                       ?? new List<GuideSource>();
+            }
+            set
+            {
+                SourcesJson = JsonSerializer.Serialize(value);
+            }
+        }
 
         [JsonIgnore]
         public Channels? Channel { get; set; }

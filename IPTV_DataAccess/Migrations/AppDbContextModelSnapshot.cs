@@ -370,9 +370,6 @@ namespace IPTV_DataAccess.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasJsonPropertyName("format");
 
-                    b.Property<string>("GuidesId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<string>("Host")
                         .HasColumnType("nvarchar(max)")
                         .HasJsonPropertyName("host");
@@ -383,11 +380,7 @@ namespace IPTV_DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("GuidesId");
-
                     b.ToTable("GuideSources");
-
-                    b.HasAnnotation("Relational:JsonPropertyName", "sources");
                 });
 
             modelBuilder.Entity("IPTV_Entities.Entities.Guides", b =>
@@ -423,6 +416,10 @@ namespace IPTV_DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
                         .HasJsonPropertyName("site_name");
+
+                    b.Property<string>("SourcesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -804,13 +801,6 @@ namespace IPTV_DataAccess.Migrations
                     b.Navigation("Channel");
                 });
 
-            modelBuilder.Entity("IPTV_Entities.Entities.GuideSource", b =>
-                {
-                    b.HasOne("IPTV_Entities.Entities.Guides", null)
-                        .WithMany("Sources")
-                        .HasForeignKey("GuidesId");
-                });
-
             modelBuilder.Entity("IPTV_Entities.Entities.Guides", b =>
                 {
                     b.HasOne("IPTV_Entities.Entities.Channels", "Channel")
@@ -921,11 +911,6 @@ namespace IPTV_DataAccess.Migrations
                     b.Navigation("Logos");
 
                     b.Navigation("Streams");
-                });
-
-            modelBuilder.Entity("IPTV_Entities.Entities.Guides", b =>
-                {
-                    b.Navigation("Sources");
                 });
 
             modelBuilder.Entity("IPTV_Entities.Entities.Subdivisions", b =>
