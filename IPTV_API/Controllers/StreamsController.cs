@@ -9,10 +9,65 @@ namespace IPTV_API.Controllers
     public class StreamsController : ControllerBase
     {
         private readonly IStreamsSyncService _streamsSyncService;
+        private readonly IStreamsService _streamsService;
 
-        public StreamsController(IStreamsSyncService streamsSyncService)
+        public StreamsController(IStreamsSyncService streamsSyncService, IStreamsService streamsService)
         {
             _streamsSyncService = streamsSyncService;
+            _streamsService = streamsService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllStreams()
+        {
+            var streams = await _streamsService.GetAllStreamsAsync();
+            return Ok(streams);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetStreamById(string id)
+        {
+            var stream = await _streamsService.GetStreamByIdAsync(id);
+
+            if (stream == null)
+                return NotFound();
+
+            return Ok(stream);
+        }
+
+        [HttpGet("channel/{channelId}")]
+        public async Task<IActionResult> GetStreamsByChannel(string channelId)
+        {
+            var streams = await _streamsService.GetStreamsByChannelAsync(channelId);
+            return Ok(streams);
+        }
+
+        [HttpGet("category/{categoryId}")]
+        public async Task<IActionResult> GetStreamsByCategory(string categoryId)
+        {
+            var streams = await _streamsService.GetStreamsByCategoryAsync(categoryId);
+            return Ok(streams);
+        }
+
+        [HttpGet("country/{countryCode}")]
+        public async Task<IActionResult> GetStreamsByCountry(string countryCode)
+        {
+            var streams = await _streamsService.GetStreamsByCountryAsync(countryCode);
+            return Ok(streams);
+        }
+
+        [HttpGet("region/{regionCode}")]
+        public async Task<IActionResult> GetStreamsByRegion(string regionCode)
+        {
+            var streams = await _streamsService.GetStreamsByRegionAsync(regionCode);
+            return Ok(streams);
+        }
+
+        [HttpGet("blocklisted")]
+        public async Task<IActionResult> GetBlocklistedStreams()
+        {
+            var streams = await _streamsService.GetBlocklistedStreamsAsync();
+            return Ok(streams);
         }
 
         [HttpPost("synchronize")]

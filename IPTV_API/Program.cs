@@ -23,24 +23,29 @@ builder.Services.AddHttpClient<IIptvApiClient, IptvApiClient>(client =>
 
 builder.Services.AddScoped<IChannelSyncService, ChannelSyncService>();
 builder.Services.AddScoped<IChannelDAL, ChannelDAL>();
+builder.Services.AddScoped<IChannelService, ChannelService>();
 
 builder.Services.AddScoped<ICountriesDAL, CountriesDAL>();
 builder.Services.AddScoped<ICountrySyncService, CountrySyncService>();
+builder.Services.AddScoped<ICountriesService, CountriesService>();
 
 builder.Services.AddScoped<ILanguagesDAL, LanguagesDAL>();
 builder.Services.AddScoped<ILanguageSyncService, LanguageSyncService>();
 
 builder.Services.AddScoped<ICategoriesDAL, CategoryDAL>();
 builder.Services.AddScoped<ICategorySyncService, CategorySyncService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IFeedsDAL, FeedDAL>();
 builder.Services.AddScoped<IFeedSyncService, FeedSyncService>();
 
 builder.Services.AddScoped<ILogosDAL, LogosDAL>();
 builder.Services.AddScoped<ILogosSyncService, LogosSyncService>();
+builder.Services.AddScoped<ILogoService, LogoService>();
 
 builder.Services.AddScoped<IStreamsDAL, StreamsDAL>();
 builder.Services.AddScoped<IStreamsSyncService, StreamsSyncService>();
+builder.Services.AddScoped<IStreamsService, StreamsManager>();
 
 builder.Services.AddScoped<IGuidesDAL, GuidesDAL>();
 builder.Services.AddScoped<IGuidesSyncService, GuidesSyncService>();
@@ -60,6 +65,18 @@ builder.Services.AddScoped<ITimezonesSyncService, TimezonesSyncService>();
 builder.Services.AddScoped<IRegionsDAL, RegionsDAL>();
 builder.Services.AddScoped<IRegionsSyncService, RegionsSyncService>();
 
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactPolicy", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -71,6 +88,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("ReactPolicy");
 
 app.UseAuthorization();
 

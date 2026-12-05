@@ -1,5 +1,6 @@
 ﻿using IPTV_DataAccess.Data;
 using IPTV_DataAccess.Repositories.Abstracts;
+using IPTV_Entities.DTOs;
 using IPTV_Entities.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -17,12 +18,51 @@ namespace IPTV_DataAccess.Repositories.Concretes
             _context = context;
         }
 
-        public async Task<List<Channels>> GetAllChannelsAsync()
+
+        public async Task<PagedResult<Channels>> GetAllChannelsAsync(
+            int page,
+            int pageSize,
+            string? search,
+            string? country,
+            string? category)
         {
-            return await _context.Channels
-                .AsNoTracking()
+            var query = _context.Channels.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(x =>
+                    x.Name.Contains(search) ||
+                    x.Id.Contains(search));
+            }
+
+            if (!string.IsNullOrWhiteSpace(country))
+            {
+                query = query.Where(x => x.CountryCode == country);
+            }
+
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                query = query.Where(x =>
+                    x.CategoryIds.Contains(category));
+            }
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .OrderBy(x => x.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
+
+            return new PagedResult<Channels>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
         }
+
 
         public async Task<Channels?> GetChannelByIdAsync(string id)
         {

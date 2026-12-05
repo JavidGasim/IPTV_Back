@@ -9,10 +9,31 @@ namespace IPTV_API.Controllers
     public class CategoriesController : ControllerBase
     {
         private readonly ICategorySyncService _categorySyncService;
+        private readonly ICategoryService _categoryService;
 
-        public CategoriesController(ICategorySyncService categorySyncService)
+        public CategoriesController(ICategorySyncService categorySyncService, ICategoryService categoryService)
         {
             _categorySyncService = categorySyncService;
+            _categoryService = categoryService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllCategories()
+        {
+            var categories = await _categoryService.GetAllCategoriesAsync();
+
+            return Ok(categories);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetCategoryById(string id)
+        {
+            var category = await _categoryService.GetCategoryByIdAsync(id);
+
+            if (category == null)
+                return NotFound();
+
+            return Ok(category);
         }
 
         [HttpPost("synchronize")]

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Channels;
 
 namespace IPTV_DataAccess.Repositories.Concretes
 {
@@ -27,25 +28,48 @@ namespace IPTV_DataAccess.Repositories.Concretes
         public async Task<Logos?> GetLogoByIdAsync(string id)
         {
             return await _context.Logos
-                .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.Id == id);
+      .AsNoTracking()
+      .Where(x => x.ChannelId == id && x.InUse)
+      .FirstOrDefaultAsync();
         }
+
+
 
         public async Task UpsertRangeAsync(List<Logos> logos)
         {
             if (logos == null || logos.Count == 0)
                 return;
 
+            // Təkrarlanan və boş ID-ləri təmizləyirik
             logos = logos
                 .Where(x => !string.IsNullOrWhiteSpace(x.Id))
                 .GroupBy(x => x.Id, StringComparer.OrdinalIgnoreCase)
                 .Select(x => x.First())
                 .ToList();
 
+            // Bazada mövcud olan Channel ID-ləri əldə edirik
+            var existingChannelIds = await _context.Channels
+                .Select(x => x.Id)
+                .ToListAsync();
+
+            var channelIdSet = existingChannelIds
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            // Yalnız mövcud kanallara aid logoları saxlayırıq
+            logos = logos
+                .Where(x => !string.IsNullOrWhiteSpace(x.ChannelId) &&
+                            channelIdSet.Contains(x.ChannelId))
+                .ToList();
+
+            if (logos.Count == 0)
+                return;
+
+            // Gələn logo ID-ləri
             var incomingIds = logos
                 .Select(x => x.Id)
                 .ToList();
 
+            // Bazada artıq mövcud olan logolar
             var existingLogos = await _context.Logos
                 .Where(x => incomingIds.Contains(x.Id))
                 .ToListAsync();
@@ -57,6 +81,7 @@ namespace IPTV_DataAccess.Repositories.Concretes
             {
                 if (existingDictionary.TryGetValue(logo.Id, out var existing))
                 {
+                    // Mövcud logonu yeniləyirik
                     existing.ChannelId = logo.ChannelId;
                     existing.FeedId = logo.FeedId;
                     existing.InUse = logo.InUse;
@@ -68,11 +93,14 @@ namespace IPTV_DataAccess.Repositories.Concretes
                 }
                 else
                 {
+                    // Yeni logo əlavə edirik
                     _context.Logos.Add(logo);
                 }
             }
 
             await _context.SaveChangesAsync();
         }
+
+
     }
 }

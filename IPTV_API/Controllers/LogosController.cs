@@ -9,10 +9,30 @@ namespace IPTV_API.Controllers
     public class LogosController : ControllerBase
     {
         private readonly ILogosSyncService _logosSyncService;
+        private readonly ILogoService _logoService;         
 
-        public LogosController(ILogosSyncService logosSyncService)
+        public LogosController(ILogosSyncService logosSyncService, ILogoService logoService)
         {
             _logosSyncService = logosSyncService;
+            _logoService = logoService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllLogos()
+        {
+            var logos = await _logoService.GetAllLogosAsync();
+            return Ok(logos);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetLogoById(string id)
+        {
+            var logo = await _logoService.GetLogoByIdAsync(id);
+            if (logo == null)
+            {
+                return NotFound();
+            }
+            return Ok(logo);
         }
 
         [HttpPost("synchronize")]

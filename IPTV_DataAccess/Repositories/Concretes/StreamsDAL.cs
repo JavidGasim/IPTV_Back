@@ -31,6 +31,59 @@ namespace IPTV_DataAccess.Repositories.Concretes
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
 
+        public async Task<List<Streams>> GetStreamsByChannelAsync(string channelId)
+        {
+            return await _context.Streams
+                .AsNoTracking()
+                .Where(x => x.ChannelId == channelId)
+                .ToListAsync();
+        }
+
+        public async Task<List<Streams>> GetStreamsByCategoryAsync(string categoryId)
+        {
+            return await _context.Streams
+                .AsNoTracking()
+                .Where(x => x.Channel != null &&
+                            x.Channel.Categories.Any(c => c.Id == categoryId))
+                .ToListAsync();
+        }
+
+        public async Task<List<Streams>> GetStreamsByCountryAsync(string countryCode)
+        {
+            return await _context.Streams
+                .AsNoTracking()
+                .Where(x => x.Channel != null &&
+                            x.Channel.CountryCode == countryCode)
+                .ToListAsync();
+        }
+
+        public async Task<List<Streams>> GetStreamsByRegionAsync(string regionCode)
+        {
+            var countryCodes = await _context.Regions
+                .AsNoTracking()
+                .Where(x => x.Code == regionCode)
+                .SelectMany(x => x.Countries.Select(c => c.Code))
+                .ToListAsync();
+
+            if (countryCodes.Count == 0)
+                return new List<Streams>();
+
+            return await _context.Streams
+                .AsNoTracking()
+                .Where(x => x.Channel != null &&
+                            countryCodes.Contains(x.Channel.CountryCode))
+                .ToListAsync();
+        }
+
+        public async Task<List<Streams>> GetBlocklistedStreamsAsync()
+        {
+            return await _context.Streams
+                .AsNoTracking()
+                .Where(x => x.ChannelId != null &&
+                            _context.Blocklists.Any(b => b.ChannelId == x.ChannelId))
+                .ToListAsync();
+        }
+
         public async Task UpsertRangeAsync(List<Streams> streams)
         {
             if (streams == null || streams.Count == 0)

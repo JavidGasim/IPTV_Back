@@ -9,10 +9,28 @@ namespace IPTV_API.Controllers
     public class CountriesController : ControllerBase
     {
         private readonly ICountrySyncService _countrySyncService;
+        private readonly ICountriesService _countriesService;
 
-        public CountriesController(ICountrySyncService countrySyncService)
+        public CountriesController(ICountrySyncService countrySyncService, ICountriesService countriesService)
         {
             _countrySyncService = countrySyncService;
+            _countriesService = countriesService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllCountries()
+        {
+            var countries = await _countriesService.GetAllCountriesAsync();
+            return Ok(countries);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetCountryById(string id)
+        {
+            var country = await _countriesService.GetCountryByIdAsync(id);
+            if (country == null)
+                return NotFound();
+            return Ok(country);
         }
 
         [HttpPost("synchronize")]
