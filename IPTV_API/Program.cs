@@ -65,7 +65,6 @@ builder.Services.AddScoped<ITimezonesSyncService, TimezonesSyncService>();
 builder.Services.AddScoped<IRegionsDAL, RegionsDAL>();
 builder.Services.AddScoped<IRegionsSyncService, RegionsSyncService>();
 
-
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactPolicy", policy =>
@@ -81,11 +80,8 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 
