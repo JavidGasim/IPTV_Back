@@ -1,4 +1,5 @@
 ﻿using IPTV_Business.Services.Abstracts;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace IPTV_API.Middlewares
 {
@@ -15,9 +16,7 @@ namespace IPTV_API.Middlewares
             _logger = logger;
         }
 
-        public async Task InvokeAsync(
-            HttpContext context,
-            IActivityLogService activityLogService)
+        public async Task InvokeAsync(HttpContext context, IActivityLogService activityLogService, IGeoIpService geoIpService, IMemoryCache memoryCache)
         {
             _logger.LogInformation("ActivityLoggingMiddleware executed: {Path}", context.Request.Path);
 
@@ -53,10 +52,44 @@ namespace IPTV_API.Middlewares
 
             try
             {
+                var ipAddress = context.Connection.RemoteIpAddress?.ToString();
+
+                string? country = null;
+                string? city = null;
+
+                if (!string.IsNullOrWhiteSpace(ipAddress))
+                {
+                    var cacheKey = $"GeoIP:{ipAddress}";
+
+                    if (memoryCache.TryGetValue(
+                        cacheKey,
+                        out (string? Country, string? City) cachedLocation))
+                    {
+                        country = cachedLocation.Country;
+                        city = cachedLocation.City;
+                    }
+                    else
+                    {
+                        var location = await geoIpService.GetLocationAsync(ipAddress);
+
+                        country = location.Country;
+                        city = location.City;
+
+                        if (!string.IsNullOrWhiteSpace(country) ||
+                            !string.IsNullOrWhiteSpace(city))
+                        {
+                            memoryCache.Set(
+                                cacheKey,
+                                location,
+                                TimeSpan.FromHours(24));
+                        }
+                    }
+                }
+
                 await activityLogService.LogAsync(
-                    context.Connection.RemoteIpAddress?.ToString(),
-                    null,
-                    null,
+                    ipAddress,
+                    country,
+                    city,
                     platform,
                     "ApiRequest",
                     userAgent

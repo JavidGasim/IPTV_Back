@@ -92,6 +92,8 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
 builder.Services.AddScoped<IActivityQueryService, ActivityQueryService>();
 
+builder.Services.AddHttpClient<IGeoIpService, GeoIpService>();
+
 builder.Services.AddScoped<IChannelSyncService, ChannelSyncService>();
 builder.Services.AddScoped<IChannelDAL, ChannelDAL>();
 builder.Services.AddScoped<IChannelService, ChannelService>();
@@ -160,6 +162,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 builder.Services.AddOpenApi();
+
+builder.Services.AddMemoryCache();
 
 var app = builder.Build();
 
