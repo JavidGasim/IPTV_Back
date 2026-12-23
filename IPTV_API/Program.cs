@@ -90,6 +90,7 @@ builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 
 builder.Services.AddScoped<IActivityLogService, ActivityLogService>();
+builder.Services.AddScoped<IActivityQueryService, ActivityQueryService>();
 
 builder.Services.AddScoped<IChannelSyncService, ChannelSyncService>();
 builder.Services.AddScoped<IChannelDAL, ChannelDAL>();

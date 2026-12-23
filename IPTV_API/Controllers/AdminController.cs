@@ -10,10 +10,14 @@ namespace IPTV_API.Controllers
     public class AdminController : ControllerBase
     {
         private readonly IAdminService _adminService;
+        private readonly IActivityQueryService _activityQueryService;
 
-        public AdminController(IAdminService adminService)
+        public AdminController(
+            IAdminService adminService,
+            IActivityQueryService activityQueryService)
         {
             _adminService = adminService;
+            _activityQueryService = activityQueryService;
         }
 
         [HttpPost("register")]
@@ -114,6 +118,55 @@ namespace IPTV_API.Controllers
                 return NotFound(new { message = ex.Message });
             }
         }
+
+
+        [Authorize(Roles = "Admin,Owner")]
+        [HttpGet("activity-logs")]
+        public async Task<IActionResult> GetActivityLogs(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            [FromQuery] string? platform = null,
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null,
+            [FromQuery] string? ipAddress = null,
+            [FromQuery] string? country = null,
+            [FromQuery] string? city = null)
+        {
+            if (page < 1)
+                return BadRequest(new { message = "Page must be greater than 0." });
+
+            if (pageSize < 1 || pageSize > 100)
+                return BadRequest(new { message = "Page size must be between 1 and 100." });
+
+            if (from.HasValue && to.HasValue && from.Value >= to.Value)
+                return BadRequest(new { message = "The 'from' date must be earlier than the 'to' date." });
+
+            if (!string.IsNullOrWhiteSpace(platform) &&
+                !new[] { "Web", "Tizen" }.Contains(platform, StringComparer.OrdinalIgnoreCase))
+            {
+                return BadRequest(new { message = "Platform must be Web or Tizen." });
+            }
+
+            var result = await _activityQueryService.GetLogsAsync(
+                page,
+                pageSize,
+                platform,
+                from,
+                to,
+                ipAddress,
+                country,
+                city);
+
+            return Ok(new
+            {
+                result.TotalCount,
+                Page = page,
+                PageSize = pageSize,
+                TotalPages = (int)Math.Ceiling((double)result.TotalCount / pageSize),
+                Items = result.Items
+            });
+        }
+
     }
 
     public class AdminRegisterRequest
