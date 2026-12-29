@@ -1,0 +1,46 @@
+name: IPTV Backend CI
+
+on:
+  push:
+    branches: [master]
+
+  pull_request:
+    branches: [master]
+    
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build .NET 10 Backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Find solution
+        shell: bash
+        run: |
+          solution=$(find . -type f \( -name '*.sln' -o -name '*.slnx' \) ! -path '*/bin/*' ! -path '*/obj/*' | head -n 1)
+
+          if [ -z "$solution" ]; then
+            echo "::error::No solution file found."
+            exit 1
+          fi
+
+          echo "SOLUTION=$solution" >> "$GITHUB_ENV"
+          echo "Found solution: $solution"
+
+      - name: Restore dependencies
+        run: dotnet restore "$SOLUTION"
+
+      - name: Build backend
+        run: dotnet build "$SOLUTION" --configuration Release --no-restore
